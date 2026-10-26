@@ -24,7 +24,7 @@ Estado: 2026-10-20 · OpenCode 2.1.1 · espejo en `~/harness-opencode` (tag `pre
 | `@tarquinen/opencode-dcp` | Poda dinámica de contexto + `compress` |
 | `@dietrichgebert/ponytail` | Disciplina de cambio mínimo (5 skills) |
 | `engram.ts` | Inyecta el protocolo de memoria una vez por sesión |
-| `dcp-tag-strip.ts` | Limpia los tags `@N@` del stream |
+| `dcp-tag-strip.ts` | Oculta tags `@N@` y bloques `<dcp-system-reminder>` del stream |
 | `rtk.ts` | Reescribe comandos de shell con `rtk rewrite` |
 | `oac-shim` | Compatibilidad V1→V2 (`task`→`subagent`, `todowrite`, `todoread`) |
 
@@ -39,12 +39,12 @@ Subagentes (9): `coder-agent`, `reviewer`, `test-engineer`, `build-agent` (code)
 
 `config/agent-metadata.json` describe solo agentes con archivo real.
 
-## 3. Skills (26 visibles)
+## 3. Skills (28 visibles)
 
 | Fuente | Skills |
 |---|---|
 | `~/.opencode/skills` (3) | `context7`, `impeccable`, `task-management` |
-| `~/.agents/skills` (11) | `odoo-19`, `odoo-task`, `humanizer`, `git-commit`, `caveman`, `pols-slop`, `design-taste-frontend`, `extract-design-system`, `seo-audit`, `schema-markup`, `web-quality-audit` |
+| `~/.agents/skills` (13) | `odoo-19`, `odoo-17`, `odoo-16`, `odoo-task`, `humanizer`, `git-commit`, `caveman`, `pols-slop`, `design-taste-frontend`, `extract-design-system`, `seo-audit`, `schema-markup`, `web-quality-audit` |
 | superpowers (7) | `brainstorming`, `systematic-debugging`, `writing-plans`, `executing-plans`, `subagent-driven-development`, `dispatching-parallel-agents`, `using-superpowers` |
 | ponytail (5) | `ponytail`, `ponytail-audit`, `ponytail-review`, `ponytail-gain`, `ponytail-help` |
 

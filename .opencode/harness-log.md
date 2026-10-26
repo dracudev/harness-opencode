@@ -1,3 +1,15 @@
+### 2026-10-26: Skills globales de Odoo 17 y 16
+
+**Acción**: Instaladas las skills `odoo-17` y `odoo-16` desde `unclecatvn/agent-skills` en `~/.agents/skills/` y copiadas al espejo `~/harness-opencode/global-skills/`. Cada una incluye `SKILL.md`, 18 guías y `api-highlights.md` (22 archivos). El inventario pasa de 26 a 28 skills visibles y de 11 a 13 globales.
+
+**Por qué**: la skill `odoo-19` aplica reglas de 18/19 (`<list>`, `aggregator=`, `models.Index`, `models.Constraint`) que no existen o fallan en Odoo 17. El proyecto `mixer-v17` usa Odoo 17 y necesita la referencia correcta. La `odoo-16` queda disponible para proyectos antiguos.
+
+**Archivos**: `~/.agents/skills/odoo-17/`, `~/.agents/skills/odoo-16/`, `~/harness-opencode/global-skills/odoo-17/`, `~/harness-opencode/global-skills/odoo-16/`, `~/.opencode/harness-inventory.md`, `~/.opencode/harness-log.md`, `~/harness-opencode/README.md`.
+
+**Validado**: `diff -qr` contra el repositorio de origen sin diferencias; OpenCode detecta `odoo-17` y `odoo-16`; 22 archivos por skill, 552 KB y 540 KB.
+
+---
+
 ### 2026-10-20 (tercera iteración): comandos fuera, reglas de commit y codegraph
 
 **Acción**:

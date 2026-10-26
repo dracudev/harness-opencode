@@ -30,7 +30,7 @@ harness-opencode/
 
 **Agentes.** `openagent` es el agente diario: analiza, propone un plan, espera confirmación, ejecuta (delegando si toca 4+ archivos) y valida antes de resumir. `opencoder` está pensado para features grandes: specs, ejecución incremental y gates de aprobación.
 
-**Skills.** 26 visibles entre locales, globales, plugin `superpowers` (7) y plugin `ponytail` (5). Las globales cubren Odoo, frontend, SEO y texto; las SEO se eligieron por valoración del repositorio de origen.
+**Skills.** 28 visibles entre locales, globales, plugin `superpowers` (7) y plugin `ponytail` (5). Las globales cubren Odoo 16/17/19, frontend, SEO y texto; las SEO se eligieron por valoración del repositorio de origen.
 
 **Contexto.** No hay capa de contexto propia. El agente lee `AGENTS.md` y los archivos del proyecto. El antiguo `~/.opencode/context/` se eliminó por falta de uso.
 
