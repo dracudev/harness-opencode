@@ -2,7 +2,7 @@
 
 Configuración, agentes, skills y plugins de mi entorno de OpenCode. Este repositorio es el espejo del harness vivo: `~/.opencode` y `~/.config/opencode`.
 
-Estado: 2026-10-20 · OpenCode 2.1.1.
+Estado: 2026-11-05 · OpenCode 2.1.1.
 
 ## Estructura
 
@@ -30,7 +30,7 @@ harness-opencode/
 
 **Agentes.** `openagent` es el agente diario: analiza, propone un plan, espera confirmación, ejecuta (delegando si toca 4+ archivos) y valida antes de resumir. `opencoder` está pensado para features grandes: specs, ejecución incremental y gates de aprobación.
 
-**Skills.** 28 visibles entre locales, globales, plugin `superpowers` (7) y plugin `ponytail` (5). Las globales cubren Odoo 16/17/19, frontend, SEO y texto; las SEO se eligieron por valoración del repositorio de origen.
+**Skills.** 29 visibles entre locales, globales, plugin `superpowers` (7) y plugin `ponytail` (5). Las globales cubren Odoo 16/17/19 (catálogo de API, de `unclecatvn/agent-skills`), las reglas oficiales de Odoo para cualquier versión (`odoo-20`, pack de `odoo/odoo` 20.0), frontend, SEO y texto. Las SEO se eligieron por valoración del repositorio de origen.
 
 **Contexto.** No hay capa de contexto propia. El agente lee `AGENTS.md` y los archivos del proyecto. El antiguo `~/.opencode/context/` se eliminó por falta de uso.
 

@@ -1,3 +1,17 @@
+### 2026-11-05: Skill `odoo-20` con el pack oficial de reglas
+
+**Acción**: Instalado el pack oficial de `odoo/odoo` (rama `20.0`, carpeta `skills/`, commit `3a00e0b2160c3572853fa3f8b289ce7f1d7bb159`) como una sola skill `odoo-20`: `SKILL.md` propio como índice y el pack intacto bajo `references/` (`odoo-guidelines`, `odoo-web-guidelines`, `odoo-review`, `odoo-security`, `odoo-git`). 25 archivos, 160 KB, en `~/.agents/skills/` y en el espejo `~/harness-opencode/global-skills/`. El inventario pasa de 28 a 29 skills visibles y de 13 a 14 globales.
+
+**Por qué**: son las reglas de casa del vendor (estructura de addon, ORM, vistas, ACL, seguridad, review y commits), no un catálogo de API, así que valen para 16, 17, 18, 19 y 20. Se instalaron primero como cinco skills sueltas y se unificaron el mismo día: OpenCode no activa skills por proyecto ni por versión (solo ofrece nombre y descripción, y el agente elige), así que cinco `odoo-*` parecidas invitaban a cargar la equivocada o dos. El contenido original no se tocó: al quedar al mismo nivel relativo, los enlaces `../odoo-guidelines/...` siguen resolviendo.
+
+**Archivos**: `~/.agents/skills/odoo-20/`, `~/harness-opencode/global-skills/odoo-20/`, `~/.opencode/harness-inventory.md`, `~/.opencode/harness-log.md`, `~/harness-opencode/README.md`.
+
+**Validado**: 0 enlaces relativos rotos entre los 25 `.md`; `diff -qr` limpio contra el espejo; OpenCode registra `odoo-20` y deja de listar las cinco sueltas sin reiniciar sesión.
+
+**Pendiente**: actualización manual, no la cubre `skills-lock.json`. Las carpetas sueltas retiradas quedan en `/tmp/opencode/removed-skills-20261105/`, que es temporal.
+
+---
+
 ### 2026-10-26: Skills globales de Odoo 17 y 16
 
 **Acción**: Instaladas las skills `odoo-17` y `odoo-16` desde `unclecatvn/agent-skills` en `~/.agents/skills/` y copiadas al espejo `~/harness-opencode/global-skills/`. Cada una incluye `SKILL.md`, 18 guías y `api-highlights.md` (22 archivos). El inventario pasa de 26 a 28 skills visibles y de 11 a 13 globales.

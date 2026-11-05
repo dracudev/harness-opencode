@@ -1,6 +1,6 @@
 # OpenCode — Inventario del harness
 
-Estado: 2026-10-20 · OpenCode 2.1.1 · espejo en `~/harness-opencode` (tag `pre-cleanup-2026-10-20`).
+Estado: 2026-11-05 · OpenCode 2.1.1 · espejo en `~/harness-opencode` (tag `pre-cleanup-2026-10-20`).
 
 ## 1. Runtime
 
@@ -39,16 +39,36 @@ Subagentes (9): `coder-agent`, `reviewer`, `test-engineer`, `build-agent` (code)
 
 `config/agent-metadata.json` describe solo agentes con archivo real.
 
-## 3. Skills (28 visibles)
+## 3. Skills (29 visibles)
 
 | Fuente | Skills |
 |---|---|
 | `~/.opencode/skills` (3) | `context7`, `impeccable`, `task-management` |
-| `~/.agents/skills` (13) | `odoo-19`, `odoo-17`, `odoo-16`, `odoo-task`, `humanizer`, `git-commit`, `caveman`, `pols-slop`, `design-taste-frontend`, `extract-design-system`, `seo-audit`, `schema-markup`, `web-quality-audit` |
+| `~/.agents/skills` (14) | `odoo-19`, `odoo-17`, `odoo-16`, `odoo-20`, `odoo-task`, `humanizer`, `git-commit`, `caveman`, `pols-slop`, `design-taste-frontend`, `extract-design-system`, `seo-audit`, `schema-markup`, `web-quality-audit` |
 | superpowers (7) | `brainstorming`, `systematic-debugging`, `writing-plans`, `executing-plans`, `subagent-driven-development`, `dispatching-parallel-agents`, `using-superpowers` |
 | ponytail (5) | `ponytail`, `ponytail-audit`, `ponytail-review`, `ponytail-gain`, `ponytail-help` |
 
 Criterio de poda: se conserva lo usado al menos una vez más el pack de estilado y las skills SEO mejor valoradas en GitHub (`coreyhaines31/marketingskills`, 55,7k★; `addyosmani/web-quality-skills`, 3k★).
+
+### `odoo-20`: reglas oficiales de Odoo
+
+Una sola skill con el pack oficial de `odoo/odoo`, rama `20.0`, carpeta `skills/` (commit `3a00e0b2160c3572853fa3f8b289ce7f1d7bb159`). El contenido es independiente de la versión: describe criterio y proceso, no API, así que vale también en 16, 17, 18 y 19.
+
+Estructura: `SKILL.md` como índice y el pack original intacto bajo `references/` (25 archivos, 160 KB). Los cinco `SKILL.md` anidados no se registran como skills sueltas: OpenCode solo descubre `skills/*/SKILL.md`, un nivel.
+
+| Sección | Contenido |
+|---|---|
+| `references/odoo-guidelines/` | Reglas de casa para todo addon fuera de `static/` |
+| `references/odoo-web-guidelines/` | JS, plantillas OWL y SCSS bajo `static/` |
+| `references/odoo-security/` | Auditoría de `sudo`, SQL, dominios, rutas, XSS y ACL |
+| `references/odoo-review/` | Review en dos pasadas; asume checkout local del repo revisado |
+| `references/odoo-git/` | Commits y PR sobre repositorios de Odoo; no aplica a addons de cliente |
+
+`references/UPSTREAM.md` es el README original del pack. No está en `skills-lock.json`: se copió a mano, así que actualizarla es manual (el procedimiento está en el propio `SKILL.md`).
+
+Ninguna skill se activa sola por tipo de proyecto ni por versión: OpenCode da al agente la lista de nombres y descripciones y él elige. Por eso conviene una sola skill para todo Odoo en lugar de cinco.
+
+Las `odoo-16/17/19` siguen siendo el catálogo de API por versión; el agente combina `odoo-20` (reglas) con la del catálogo que toque.
 
 ## 4. Comandos
 
