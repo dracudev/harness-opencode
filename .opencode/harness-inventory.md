@@ -13,6 +13,7 @@ Estado: 2026-12-11 · OpenCode 2.5.1 · claude-mem 17.3.2 · espejo en `~/dev/ha
 
 - `default_agent`: `OpenAgent`. El ID es el `name` del frontmatter y distingue mayúsculas: `openagent` no existe y cae a `Build`. Permisos de sesión: `autoaccept`.
 - La aprobación de planes la impone el prompt del agente (fase Plan), no `permissions`.
+- Binarios auxiliares: `rtk` 1.3.0 (`~/.local/bin/rtk`), `codegraph` 1.6.7 (`~/.codegraph/versions/v1.6.7`, symlink en `~/.local/bin`), `claude-mem` 17.3.2 con su MCP por `node` v24.11.0.
 - Provider: `opencode-go` con `headerTimeout`/`chunkTimeout` desactivados.
 - `dcp.jsonc`: compresión automática permitida, notificaciones en toast.
 

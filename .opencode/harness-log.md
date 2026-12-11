@@ -604,4 +604,4 @@ El usuario confirma que con la 7.0.0 los skills (brainstorming, writing-plans, e
 
 **Skills**: `odoo-20` resincronizada al commit `8de444e` (28 archivos, 220 KB): review, security y git reescritos; `odoo-stable-policy` nueva y `guidelines/stable.md` desaparece. `humanizer` 3.1.0→4.0.0 por `git pull`. `seo-audit` 2.2.2→2.3.1. `schema-markup` 2.0.2→`schema` 2.0.5: upstream renombró carpeta y `name`, y ya no queda ninguna referencia al nombre viejo. HyperFrames ×4 al `main` del 8 de diciembre. `odoo-16/17/19` idénticas a `unclecatvn/agent-skills`; `web-quality-audit` 2.0, al día.
 
-**Docs**: inventario y README al día (2.5.1, claude-mem 17.3.2, 35 skills). Espejo `global-skills/` sincronizado completo y commit en el repo.
+**Docs**: inventario y README al día (2.5.1, claude-mem 17.3.2, 35 skills). Espejo `global-skills/` sincronizado completo. Commit `46135f1` publicado en `dracudev/harness-opencode`.
