@@ -1,5 +1,13 @@
 # Odoo 19 Field Guide
 
+## Coding Conventions
+
+- Keep fields and their default, compute, inverse, and search helpers together.
+- Declare related fields near their source field and use explicit labels only
+  when the generated label is not suitable; keep help text user-facing.
+- Use `aggregator=` for list/graph aggregation in Odoo 19 and avoid storing a
+  computed field unless it is searched, grouped, or needed for performance.
+
 Guide for defining fields in Odoo 19: field types, parameters, computed fields, and relational fields.
 
 ## Table of Contents
@@ -247,6 +255,7 @@ user_id = fields.Many2one('res.users', 'User', default=lambda self: self.env.use
 | `context` | Context for operations |
 | `default` | Default value |
 | `index` | Add database index |
+| `check_company` | Restrict to records of a compatible company; enforced on create/write when the model sets `_check_company_auto = True` |
 
 ```python
 partner_id = fields.Many2one(
@@ -255,7 +264,7 @@ partner_id = fields.Many2one(
     required=True,
     ondelete='cascade',
     domain=[('customer_rank', '>', 0)],
-    default=lambda self: self.env.partner,
+    default=lambda self: self.env.user.partner_id,
 )
 ```
 

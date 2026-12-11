@@ -2,6 +2,7 @@
 name: OpenCoder
 description: 'Orchestration agent for complex coding, architecture, and multi-file refactoring'
 mode: primary
+color: "#E06C75"
 temperature: 0.1
 permission:
   bash:

@@ -11,6 +11,7 @@ Guide for testing Odoo 19: Python unit tests, JS tests, and tours (integration t
 - [JS Tests](#js-tests)
 - [Integration Tests (Tours)](#integration-tests-tours)
 - [Performance Testing](#performance-testing)
+- [Best Practices](#best-practices)
 
 ---
 
@@ -234,28 +235,28 @@ order = form.save()
 
 Odoo uses Hoot for JS unit testing. See the frontend testing documentation.
 
-Test files go in `static/tests/`:
+Test files go in `static/tests/` and are named `*.test.js`:
 
 ```
 your_module/
 └── static/
     └── tests/
-        └── my_test.js
+        └── my_test.test.js
 ```
 
 ```javascript
-import { start } from '@mail/utils/test_utils';
+import { describe, expect, test } from "@odoo/hoot";
+import { defineModels, fields, models } from "@web/../tests/web_test_helpers";
 
-QUnit.module('My Module', {
-    beforeEach() {
-        this.data = {
-            records: {
-                'my.model': [{id: 1, name: 'Test'}],
-            },
-        };
-    },
-}, function () {
-    QUnit.test('my test', async function (assert) {
+class MyModel extends models.Model {
+    name = fields.Char();
+}
+
+defineModels([MyModel]);
+
+describe("My Module", () => {
+    test("my test", async () => {
+        expect(true).toBe(true);
         // Test code here
     });
 });
@@ -429,6 +430,46 @@ with self.assertQueryCount(__system__=1211):
 
 ---
 
+## Best Practices
+
+### Regression and error-path coverage
+
+Every reproducible bug fix should include a test that fails before the fix and passes afterward. New behavior should cover its success path and important error paths.
+
+### Lowest practical permissions
+
+Use `new_test_user()` and `@users` to exercise access-sensitive flows as the least privileged user that should be allowed to perform them. This avoids false positives from tests that run as an administrator.
+
+### Deterministic, isolated fixtures
+
+Create the data needed by the test instead of relying on demo records. Database changes are not rolled back between `subTest` cases, so use unique fixtures or explicitly reset state for each case.
+
+Records stored on a class or test instance retain their original `.env` (including user, context, cursor, and sudo state). After changing the test environment, use `record.with_env(self.env)` before asserting access behavior.
+
+Use fixed dates instead of `datetime.now()` or `datetime.today()` in assertions. Odoo 19 provides the helper through `odoo.tests.common`:
+
+```python
+from datetime import datetime
+from odoo.tests import TransactionCase
+from odoo.tests.common import freeze_time
+
+class TestSomething(TransactionCase):
+    @freeze_time("2024-01-01 10:10:10")
+    def test_creation_time(self):
+        partner = self.env["res.partner"].create({"name": "Foo"})
+        self.assertEqual(partner.create_date, datetime(2024, 1, 1, 10, 10, 10))
+```
+
+### Mock external services by default
+
+Use `self.patch()`, `self.classPatch()`, or `self.startPatcher()` to isolate network and other external services. If a live integration test is necessary, keep it out of the standard test selection with an explicit test tag such as `external`.
+
+### Treat coverage drops as a test signal
+
+When coverage decreases after a change, inspect the uncovered paths and add tests where the behavior is meaningful rather than lowering the expectation.
+
+---
+
 ## Running Tests
 
 Enable tests when starting Odoo:
@@ -446,6 +487,11 @@ odoo-bin -i my_module --test-enable
 # Update and test
 odoo-bin -u my_module --test-enable
 ```
+
+Odoo 19 creates new databases **without** demo data unless `--with-demo` is passed, so a
+fresh `-d test_db -i my_module --test-enable` run has no demo records and no `demo` /
+`portal` users. Create fixtures in `setUpClass` (e.g. `new_test_user()`) instead of
+referencing demo XML IDs.
 
 ---
 

@@ -3,3 +3,4 @@ package-lock.json
 bun.lock
 bin/
 global-config/ponytail/
+global-config/plugins/claude-mem.js

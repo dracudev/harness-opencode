@@ -1,45 +1,68 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "default_agent": "openagent",
+  "default_agent": "OpenAgent",
+  "agents": {
+    "build": { "color": "#61AFEF" },
+    "plan": { "color": "#98C379" },
+  },
   "providers": {
     "opencode-go": {
       "settings": {
         "headerTimeout": false,
         "chunkTimeout": false
       }
+    },
+    "llamacpp": {
+      "name": "llama.cpp local",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "http://127.0.0.1:9931/v1",
+        "headerTimeout": false,
+        "chunkTimeout": false
+      },
+      "models": {
+        "qwen3.5-9b": {
+          "name": "Qwen3.5 9B (local)",
+          "limit": { "context": 32768, "output": 8192 }
+        },
+        "qwen3.6-35b": {
+          "name": "Qwen3.6 35B-A3B (local)",
+          "limit": { "context": 32768, "output": 8192 }
+        }
+      }
     }
   },
   "mcp": {
-    "engram": {
+    "claude-mem": {
       "type": "local",
-      "command": ["/home/dracudev/.local/bin/engram", "mcp", "--tools=agent"],
-      "enabled": true,
-    },
-    "codegraph": {
-      "type": "local",
-      "command": ["codegraph", "serve", "--mcp"],
-      "enabled": false,
+      "command": [
+        "/home/dracudev/.nvm/versions/node/v24.11.0/bin/node",
+        "/home/dracudev/.claude/plugins/marketplaces/thedotmack/plugin/scripts/mcp-server.cjs",
+      ],
     },
     "playwright": {
       "type": "local",
-      "command": ["npx", "@playwright/mcp@latest", "--headless", "--ignore-https-errors", "--executable-path", "/home/dracudev/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome"],
-      "enabled": false,
-    },
-    "chrome-devtools": {
-      "type": "local",
       "command": [
-        "npx", "-y", "chrome-devtools-mcp@latest",
-        "--isolated",
-        "--no-performance-crux",
-        "--no-usage-statistics",
+        "npx",
+        "-y",
+        "@playwright/mcp@latest",
+        "--headless",
+        "--ignore-https-errors",
+        "--browser",
+        "chromium",
       ],
       "enabled": false,
+    },
+    "codegraph": {
+      "type": "local",
+      "command": ["/home/dracudev/.local/bin/codegraph", "serve", "--mcp"],
+      "enabled": true,
     },
   },
   "instructions": ["AGENTS.md"],
   "plugins": [
     "superpowers@git+https://github.com/obra/superpowers.git#v7.0.0",
-    "@tarquinen/opencode-dcp@latest",
-    "@dietrichgebert/ponytail",
+    "@tarquinen/opencode-dcp@3.2.2",
+    "@dietrichgebert/ponytail@5.3.3",
   ],
 }

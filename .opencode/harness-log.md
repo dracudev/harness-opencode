@@ -1,4 +1,81 @@
-### 2026-11-05: Skill `odoo-20` con el pack oficial de reglas
+### 2026-12-11: Colores de agente y atajos confirmados
+
+**Acción**: `OpenAgent` #B18CFF (lila) y `OpenCoder` #E06C75 (rojo) en el frontmatter de cada agente; `build` #61AFEF (azul) y `plan` #98C379 (verde) en `opencode.jsonc` bajo `agents`. Espejo sincronizado.
+
+**Por qué**: el usuario pidió tonos que encajen con el theme `cursor` en modo oscuro y colores también para los dos agentes por defecto.
+
+**Descubrimientos**: `GET /api/agent` expone el `color` resuelto de cada agente (`null` cuando no hay), así que sirve para verificar sin abrir el TUI. En V2 los atajos son `agent.cycle` = `shift+tab`, `agent.cycle.reverse` sin asignar y `agent.list` = `<leader>a`, con `leader` = `ctrl+x`. No hay colores asignados por orden: o los pones tú o quedan sin definir.
+
+**Archivos**: `~/.opencode/agent/{openagent,opencoder}.md`, `~/.config/opencode/opencode.jsonc`, `global-config/opencode.jsonc`, `.opencode/agent/{openagent,opencoder}.md`.
+
+**Validado**: `/api/agent` devuelve `#B18CFF`, `#E06C75`, `#61AFEF` y `#98C379`; el JSONC parsea.
+
+**Pendiente**: comprobar en el TUI que el theme `cursor` pinta el color del frontmatter.
+
+---
+
+### 2026-12-11: `default_agent` con el ID real del agente
+
+**Acción**: `default_agent` pasa de `openagent` a `OpenAgent` en `~/.config/opencode/opencode.jsonc` y en el espejo. Corregidos el campo y la tabla de agentes en `harness-inventory.md`.
+
+**Por qué**: el usuario veía `Build` como agente por defecto. El ID lo fija el `name` del frontmatter (`OpenAgent`), no el nombre del archivo, y distingue mayúsculas: `openagent` no resuelve y OpenCode cae al built-in `build`.
+
+**Descubrimientos**: `GET /api/agent?location[directory]=<dir>` devuelve los IDs reales que carga el servidor: `Build`, `Plan`, `General`, `Explore`, `OpenAgent`, `OpenCoder` y los 9 subagentes. Los IDs son planos: el `core/openagent` que figura en una entrada anterior de este log tampoco existe.
+
+**Archivos**: `~/.config/opencode/opencode.jsonc`, `global-config/opencode.jsonc`, `~/.opencode/harness-inventory.md`, `~/harness-opencode/.opencode/harness-inventory.md`, `README.md`.
+
+**Validado**: `GET /api/agent` lista `OpenAgent` como `primary`; el JSONC parsea; `diff -q` limpio entre vivo y espejo.
+
+**Pendiente**: abrir sesión nueva y confirmar que arranca en OpenAgent.
+
+---
+
+### 2026-11-11: Chrome DevTools MCP retirado tras medirlo contra Playwright
+
+**Acción**: se elimina el bloque `chrome-devtools` de `~/.config/opencode/opencode.jsonc` y el lanzador `bin/cdp-mcp.sh`. `playwright` queda activado con `--browser chromium` y el navegador `chrome-for-testing` 1254 instalado.
+
+**Por qué**: el usuario pidió una prueba decisiva de si Playwright sirve para auditorías de rendimiento, SEO y accesibilidad, en local y online. Si no tenía nada que envidiar a DevTools, el MCP de DevTools se retiraba.
+
+**Descubrimientos**: Lighthouse 13.6 con `CHROME_PATH` apuntando al Chromium de Playwright audita las cuatro categorías, incluidas rendimiento y Core Web Vitals, contra URL online y contra `https://ingeos.ddev.site` (certificado autofirmado, necesita `--ignore-certificate-errors`). El `lighthouse_audit` del MCP de DevTools excluye rendimiento por diseño, así que el CLI es estrictamente más completo. Playwright MCP 0.0.85 por defecto busca el canal `chrome` en `/opt/google/chrome/chrome` y falla en WSL; `--browser chromium` usa `chrome-for-testing` y funciona. `npx @playwright/mcp install-browser` avisa de requisitos de host pero deja el binario instalado. `ingeos.com` es un dominio en venta («this domain is for sale»): una auditoría previa contra esa URL medía una página de parking, no el sitio real. Dominio real de referencia: `pymatek.com`.
+
+**Archivos**: `opencode.jsonc`, `global-config/opencode.jsonc`, `BROWSER-MCPS.md`, `bin/cdp-mcp.sh` (eliminados el script y su espejo).
+
+**Validado**: config parseada (`mcp: claude-mem, codegraph, playwright`); `browser_navigate` y `browser_evaluate` contra `https://ingeos.ddev.site` devuelven título y `htmlLang`; Lighthouse online `pymatek.com` → rendimiento 53, accesibilidad 88, SEO 100, LCP 31,9 s; local `ingeos.ddev.site` → 98 / 97 / 50 / 96.
+
+**Pendiente**: el proyecto ddev `ingeos` está arrancado y su base de datos está vacía (pantalla de instalación de WordPress), así que la auditoría local no mide el tema real.
+
+---
+
+### 2026-11-11: Chrome DevTools MCP operativo contra el Chrome de Windows
+
+**Acción**: `chrome-devtools` sigue desactivado por defecto, pero deja de arrancarlo `npx` directamente: lo lanza `~/.config/opencode/bin/cdp-mcp.sh`. El script comprueba `http://127.0.0.1:9223/json/version`; si no responde, abre `chrome.exe` de Windows con `--remote-debugging-port=9223 --user-data-dir="C:\temp\chrome-debug"`, espera hasta 30 s y entonces ejecuta `chrome-devtools-mcp --browser-url`. Activar el MCP ya no exige abrir Chrome ni recordar banderas, solo poner `enabled: true`. `playwright` sigue desactivado, con el pin obsoleto `--executable-path` retirado y `-y` añadido al `npx`.
+
+**Por qué**: Playwright usa el Chromium de Linux, con métricas de texto distintas de las de Windows; para juzgar maquetación hacen falta los píxeles reales. Además Playwright no puede leer la cascada CSS ni los datos de red, que es justo el diagnóstico que falta al maquetar Odoo. El lanzamiento manual por comando era la fricción que hacía el MCP inútil en la práctica: el script la elimina.
+
+**Descubrimientos**: el interruptor de `chrome://inspect` no sirve desde WSL. Su servidor responde 404 a `/json/version`, por lo que `--browser-url` nunca descubre el navegador; la URL WebSocket sí está en `DevToolsActivePort` y un cliente CDP directo funciona (`Browser.getVersion` devuelve `Chrome/157.0.8103.39`), pero `chrome-devtools-mcp` 1.13.0 con `--userDataDir` apuntando al perfil de Windows se conecta y cae con `Target closed` a los pocos segundos. Chrome 157 acepta el upgrade sin `Origin` y lo rechaza con 403 si se envía. Chrome 136+ exige un `--user-data-dir` distinto del de por defecto para abrir el puerto de depuración. El perfil `C:\temp\chrome-debug` persiste, así que un login en Odoo se conserva entre sesiones.
+
+**Archivos**: `~/.config/opencode/bin/cdp-mcp.sh` (nuevo), `~/.config/opencode/opencode.jsonc`, `global-config/bin/cdp-mcp.sh`, `global-config/opencode.jsonc`, `BROWSER-MCPS.md` (nuevo), `README.md`, `.opencode/harness-inventory.md`.
+
+**Validado**: `curl http://127.0.0.1:9223/json/version` devuelve `Chrome/157.0.8103.39`; el MCP conectado por el script responde `list_pages` con las pestañas abiertas; JSON de la config parseado; `diff -q` limpio entre el fichero vivo y el espejo.
+
+**Pendiente**: probar el flujo de scraping con sesión de Odoo iniciada en el perfil de depuración.
+
+---
+
+### 2026-11-11: Engram fuera, claude-mem dentro
+
+**Acción**: Copia completa de Engram (`~/backups/engram-2026-11-11/`: binario, snapshot consistente del store, export con 811 observaciones y 5.448 prompts, doctor y sumas SHA256), retirada del MCP y del plugin `engram.ts`, borrado de la instrucción de memoria en `agent/openagent.md` y eliminación de binario y `~/.engram`. Instalado claude-mem 15.17.0 con proveedor `openai-compatible` contra OpenCode Go (modelo `deepseek-v4.1-flash`), worker en `127.0.0.1:37700` y telemetría desactivada.
+
+**Por qué**: Engram solo recuerda lo que el agente decide guardar y busca por palabra exacta. claude-mem captura cada herramienta, resume con un observer y expone tres herramientas con revelación progresiva, que es el menor coste de contexto de los tres sistemas comparados. El detalle del análisis queda en `MIGRACION-engram-claude-mem.md`.
+
+**Descubrimientos**: `~/.local/share/opencode/auth.json` guardaba una clave de junio ya caducada; la viva está en `opencode.db`, tabla `credential`, con `integration_id='opencode-go'` y `active=1`. `claude-mem install` no acepta `--provider openai-compatible` por flag: hay que dejar la configuración escrita en `~/.claude-mem/settings.json` y ejecutar sin `--provider`. El instalador crea un `opencode.json` paralelo al `opencode.jsonc`; se unificó todo en el `.jsonc`.
+
+**Archivos**: `~/.config/opencode/{opencode.jsonc,plugins/claude-mem.js}`, `~/.config/opencode/plugins/engram.ts` (borrado), `~/.opencode/agent/openagent.md`, `global-config/opencode.jsonc`, `global-config/plugins/engram.ts` (borrado), `README.md`, `.opencode/harness-inventory.md`, `~/.local/bin/engram` (borrado), `~/.engram` (borrado), `~/.claude-mem/`.
+
+**Validado**: `integrity_check` del backup = ok; tres observaciones escritas en la primera sesión con Chroma conectado vía `uvx`; `claude-mem status` con worker activo y última interacción correcta; `rg -i engram` sin coincidencias en config ni agentes.
+
+---
+
 
 **Acción**: Instalado el pack oficial de `odoo/odoo` (rama `20.0`, carpeta `skills/`, commit `3a00e0b2160c3572853fa3f8b289ce7f1d7bb159`) como una sola skill `odoo-20`: `SKILL.md` propio como índice y el pack intacto bajo `references/` (`odoo-guidelines`, `odoo-web-guidelines`, `odoo-review`, `odoo-security`, `odoo-git`). 25 archivos, 160 KB, en `~/.agents/skills/` y en el espejo `~/harness-opencode/global-skills/`. El inventario pasa de 28 a 29 skills visibles y de 13 a 14 globales.
 
@@ -485,3 +562,46 @@ Registro de cambios al harness de OpenCode. Cada entrada documenta que se modifi
 **Faltantes**: `planning/`, `test/`, `utils/`.
 
 Nota: `test-engineer.md` local esta en `code/` en lugar de `test/`.
+---
+
+## 2026-11-06 — Actualización general del harness (plugins, binarios y skills)
+
+**Plugins**: `superpowers` 7.0.0→7.0.2, `ponytail` 5.2.0→5.3.3 (pin en `opencode.jsonc`). DCP 3.2.0 ya era la última.
+
+**Binarios**: `rtk` 0.43.0→1.1.0 (`rewrite` verificado); `codegraph` 0.9.8→1.6.2 (`serve --mcp` sigue válido); `engram` 3.6.2 descargado a `~/.local/bin/engram-3.6.2` pero NO activado: cambia el perfil agent (19→23 tools) y trae `migrate-copy`, el store no se toca sin backup de `~/.engram` en reposo.
+
+**Skills** (`~/.agents/skills`): `seo-audit`, `git-commit`, `web-quality-audit`, `odoo-19`, `caveman` (v4 + `ultracave` + `megacave` nuevos) e HyperFrames ×4 → v0.9.17. `schema-markup` actualizado al contenido de `schema` v2.0.2 conservando el nombre local. `humanizer` por `git pull` (0ef9fe5). `task-management`: convergido con upstream (ESM + `router.sh`); su `router.sh status` falla igual antes que después (`ts-node@10` incompatible con node 24, pendiente ajeno a esta actualización). `context7`: intacto a propósito (docs locales sin refs a ContextScout). Sin cambios: `extract-design-system`, `odoo-16`, `odoo-17`, `odoo-20` (ya al día).
+
+**Aplazados para no romper**: `design-taste-frontend` (upstream es un merge de rama portfolio, local monolítico de 1206 líneas), `impeccable` 4.8.0 (reescritura con hooks/doctor), quitar el SDK V1 (`engram.ts` importa tipos de `@opencode-ai/plugin`).
+
+**Limpieza**: duplicados de HyperFrames en `~/.claude/skills` eliminados (no se usa Claude), symlinks de `~/.config/opencode/skills` re-apuntados a `~/.agents/skills`, lock v1 huérfano borrado, refs del lock a v0.9.17. `opencode.db` y `snapshot` intactos. Backup previo en `/tmp/opencode/harness-backup-2026-11-06.tar.gz`. El espejo `~/harness-opencode` no existe: pasos 2-3 de `harness-instructions.md` omitidos.
+
+---
+
+## 2026-11-06 — Superpowers eliminado
+
+Pin quitado de `opencode.jsonc` y cachés (`npm/git-superpowers-*`, `packages/superpowers@*`) borradas. Motivo: `executing-plans` generaba commits por paso y plantillas en inglés que el `AGENTS.md` no lograba contener; el usuario prefiere el flujo anterior (openagent + opencoder). Revertidas también las 2 líneas añadidas a `AGENTS.md` (idioma de plantillas y puerta del flujo de diseño). Nota: en 7.0.0 los skills sí cargaban (brainstorming/writing-plans/executing-plans visibles); el ruido vino del flujo, no de un fallo de carga.
+
+---
+
+## 2026-11-06 — Superpowers restaurado en v7.0.0
+
+El usuario confirma que con la 7.0.0 los skills (brainstorming, writing-plans, executing-plans) funcionaban sin el ruido de la 7.0.2. Pin restaurado fijado a `#v7.0.0`. Se descarga al recargar sesión.
+
+---
+
+## 2026-12-11 — Actualización de plugins, binarios y skills
+
+**OpenCode**: 2.5.1, última estable. Sin cambios.
+
+**Plugins**: DCP 3.2.0→3.2.2, con pin exacto. `superpowers` sigue en v7.0.0: la 7.0.2 ya se probó y metía ruido en los skills. `ponytail` 5.3.3, al día.
+
+**DCP 3.2.2 y el tag-strip**: la release limpia `@N@` y `<dcp-system-reminder>` solo en respuestas de la API `/responses`. `opencode-go` usa `@ai-sdk/openai-compatible` (`/v1/chat/completions`), así que el fix no aplica. Probado con un mock local en `:9931`: con `dcp-tag-strip.ts` la respuesta sale limpia; sin él, el tag y el reminder llegan al stream. El plugin se queda.
+
+**claude-mem**: 17.3.2 instalada; 17.3.5 publicada. La aplicará el auto-update (17.3.3 arregla un cuelgue del worker con prompts largos; 17.3.4 y 17.3.5 son fixes de Windows). No se fuerza.
+
+**Binarios**: `codegraph` 1.6.2→1.6.7. `codegraph upgrade` reescribe el bloque `mcp` como `mcp.servers`, que no registra el servidor: se restauró a `mcp.codegraph`, con ruta absoluta porque OpenCode no hereda `~/.local/bin` al lanzar el MCP. `opencode mcp list` confirma `connected`. `rtk` 1.1.0→1.3.0, sabor `rtk` (el binario instalado coincidía con ese asset), checksum contra `checksums.txt`.
+
+**Skills**: `odoo-20` resincronizada al commit `8de444e` (28 archivos, 220 KB): review, security y git reescritos; `odoo-stable-policy` nueva y `guidelines/stable.md` desaparece. `humanizer` 3.1.0→4.0.0 por `git pull`. `seo-audit` 2.2.2→2.3.1. `schema-markup` 2.0.2→`schema` 2.0.5: upstream renombró carpeta y `name`, y ya no queda ninguna referencia al nombre viejo. HyperFrames ×4 al `main` del 8 de diciembre. `odoo-16/17/19` idénticas a `unclecatvn/agent-skills`; `web-quality-audit` 2.0, al día.
+
+**Docs**: inventario y README al día (2.5.1, claude-mem 17.3.2, 35 skills). Espejo `global-skills/` sincronizado completo y commit en el repo.

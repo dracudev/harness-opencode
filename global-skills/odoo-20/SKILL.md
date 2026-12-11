@@ -13,7 +13,7 @@ description: >-
 # Odoo: reglas de casa
 
 Contenido oficial de `odoo/odoo`, rama `20.0`, carpeta `skills/` (commit
-`3a00e0b2160c3572853fa3f8b289ce7f1d7bb159`). Las reglas son independientes de
+`8de444e76fdf07273663d463a5552efa66429d2f`). Las reglas son independientes de
 la versión: lo que cambia entre majors es la API, no el criterio. Por eso
 valen igual en 16, 17, 18, 19 y 20.
 
@@ -31,11 +31,13 @@ checkout) o en la skill de catálogo de esa versión (`odoo-16`, `odoo-17`,
 | Auditoría de seguridad, o dudas sobre un `sudo()`, SQL, dominio, ruta o XSS | `references/odoo-security/SKILL.md` |
 | Revisar un diff, commit, PR o módulo | `references/odoo-review/SKILL.md` |
 | Commit o PR contra un repositorio de Odoo | `references/odoo-git/SKILL.md` |
+| Cambio sobre una versión publicada (17.0, 19.0, saas-*) | `references/odoo-stable-policy/SKILL.md` |
 
 `odoo-git` solo aplica a repositorios de Odoo (community, enterprise y sus
-forks), no a addons de cliente.
+forks), no a addons de cliente. `odoo-stable-policy` solo aplica cuando el
+checkout es una versión publicada, no master.
 
-Los cinco `SKILL.md` son índices cortos: abre solo las guías del fichero que
+Los seis `SKILL.md` son índices cortos: abre solo las guías del fichero que
 estás tocando, nunca el árbol completo. Las rutas relativas entre ellos ya
 resuelven dentro de `references/`.
 

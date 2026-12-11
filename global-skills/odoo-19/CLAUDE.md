@@ -72,8 +72,8 @@ skills/odoo-19.0/
 | Kanban template    | `t-name="kanban-box"`          | `t-name="card"`                            |
 | QWeb output        | `t-esc`                        | `t-out` (t-esc deprecated)                 |
 | Security groups    | `category_id` on `res.groups`  | `privilege_id` + `res.groups.privilege`    |
-| Private methods    | `_` prefix convention          | `@api.private` decorator (enforced)        |
-| Model naming       | `_name = 'res.users'` required | CamelCase class → auto-derive `_name`      |
+| Private methods    | `_` prefix convention          | `_` prefix, or `@api.private` if public    |
+| Model naming       | `_name = 'res.users'` required | Class name + warning unless str `_inherit` |
 | read_group         | `read_group()`                 | `_read_group()` / `formatted_read_group()` |
 
 ## Critical Anti-Patterns
@@ -90,6 +90,26 @@ skills/odoo-19.0/
 | Using `t-esc` in templates                                     | Deprecated directive         | Use `t-out` instead                                |
 | Using `category_id` in `res.groups`                            | Removed in Odoo 19           | Use `privilege_id` + `res.groups.privilege`        |
 | Using `read_group()`                                           | Deprecated                   | Use `_read_group()` or `formatted_read_group()`    |
+
+## Coding Conventions
+
+Before writing code, run the `odoo-workflow` skill if it is installed (trace the real
+source, Context Brief with `file:line`, definition of done); install it alongside this pack.
+
+Read `references/api-highlights.md` before writing code and apply its Quick review
+checks: the ❌ items are what not to use in Odoo 19.
+
+Apply the Coding Conventions section in the guide you open. Odoo 19 runtime
+behavior takes precedence, followed by the surrounding stable-addon style;
+keep convention-only changes focused. The common source is the [Odoo Coding
+Guidelines](https://raw.githubusercontent.com/odoo/documentation/17.0/content/contributing/development/coding_guidelines.rst).
+
+- Use the development guide for module layout, assets, JavaScript, CSS, and
+  SCSS conventions.
+- Use data, actions, reports, security, and views guides for XML formatting
+  and external IDs.
+- Use model, field, decorator, performance, transaction, and translation
+  guides for Python, recordsets, context, database work, and i18n.
 
 ## @api Decorator Decision Tree
 
@@ -153,9 +173,10 @@ my_module/
 │   └── my_model_views.xml
 ├── security/
 │   ├── ir.model.access.csv
-│   └── my_module_security.xml
+│   ├── my_module_groups.xml
+│   └── my_model_security.xml
 ├── data/
-│   └── my_module_data.xml
+│   └── my_model_data.xml
 ├── migrations/
 │   └── 19.0.1.0/
 │       └── post-migration.py
@@ -164,10 +185,10 @@ my_module/
 │   └── test_my_model.py
 ├── wizard/
 │   ├── __init__.py
-│   └── my_wizard.py
+│   └── make_my_model.py
 ├── controllers/
 │   ├── __init__.py
-│   └── my_controller.py
+│   └── my_model.py
 └── static/
     └── src/
         ├── js/
@@ -182,9 +203,9 @@ my_module/
 
 The guides are based on Odoo 19 source code. Reference these files in your Odoo installation:
 
-- `odoo/models.py` - ORM implementation
-- `odoo/fields.py` - Field types
-- `odoo/api.py` - Decorators
+- `odoo/orm/models.py` - ORM implementation
+- `odoo/orm/fields.py` - Field types
+- `odoo/orm/decorators.py` - Decorators
 - `odoo/http.py` - HTTP layer
 - `odoo/exceptions.py` - Exception types
 - `odoo/tools/translate.py` - Translation system

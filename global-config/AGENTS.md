@@ -9,6 +9,13 @@
 
 - For frontend design work load `pols-slop` or `design-taste-frontend` for direction, and `impeccable` for refinement. Use `extract-design-system` when starting from an existing site's tokens.
 
+# PDFs
+
+- Never `read` a PDF directly: this model has no PDF input and the read errors out.
+- Run `pdf2md <file>.pdf` and read what it prints. Text PDFs come out as markdown with reading order and tables; scanned ones go through OCR automatically (~3-5 s per page).
+- OCR output is line by line, with no tables and no column layout. Say so when quoting numbers or tables from a scanned PDF.
+- Above a few dozen pages, ask before running OCR: it is slow.
+
 # Code
 
 - Write the smallest complete change that solves the task. No abstraction, option or "for later" code nobody asked for.
@@ -18,11 +25,74 @@
 - Leave no dead code, unused export, debug log or commented-out block.
 - The project's existing style is not automatically right. Follow it when it is sound; do not copy known bad patterns for the sake of consistency. If the codebase is poor, write the new code well and say what you did differently.
 - Verify with the project's own tests, build or linter before claiming something works. "It should work" is not a result.
-- If a project has a `.codegraph/` directory and the codegraph MCP is active, use it for structural queries. Never run `codegraph init` unless asked.
+- Call codegraph only when a `.codegraph/` directory exists at or above the working directory. No index means Grep/Glob/Read, never codegraph. Never run `codegraph init` unless asked.
+
+# Odoo servers
+
+- Never hand over raw SQL or a bare shell snippet for someone to assemble and run on an Odoo server. Give the whole command ready to paste into the terminal, database name included:
+
+```bash
+sudo -u postgres psql -d AF_Real_29052026_Pilar -c "
+SELECT name, state
+FROM ir_module_module
+WHERE name IN ('oduca_rrhh', 'training_launch')
+ORDER BY state, name;"
+```
+
+- Same for anything else run over SSH: one copy-pasteable block, no placeholders left to fill in. If the database name is unknown, ask for it instead of writing `<db>`.
+- Read-only by default. Anything that writes (`UPDATE`, `DELETE`, `-u`, migrations) gets said out loud before the command, and only runs when the user asks for it.
+
+## Module updates
+
+- Two separate blocks, so the first one can be used on its own.
+  1. Pre-check, service untouched:
+
+```bash
+sudo -u postgres psql -d AF_REAL_20261022 -c "
+SELECT name, state FROM ir_module_module
+WHERE name IN ('oduca_rrhh', 'oduca_portal_rh_responsible');"
+```
+
+  2. Stop, upgrade, start:
+
+```bash
+DB=AF_REAL_20261022
+LOG=/tmp/upgrade_${DB}_$(date +%F_%H%M).log
+
+set -o pipefail
+sudo systemctl stop odoo18
+/home/ingeos/odoo18-venv/bin/python3 /home/ingeos/odoo18/odoo/odoo-bin \
+  -c /home/ingeos/odoo18/config/odoo.conf \
+  -d "$DB" \
+  -u oduca_rrhh,oduca_portal_rh_responsible \
+  --stop-after-init --no-http --workers 0 --max-cron-threads 0 \
+  2>&1 | tee "$LOG"
+rc=$?
+sudo systemctl start odoo18
+
+echo "rc=$rc  log=$LOG"
+grep -nE "ERROR|CRITICAL|Traceback" "$LOG" | tail -40
+```
+
+- `-u` for modules that already existed, `-i` for ones created in this session, in the same run. Never `-i` on an installed module: it reinstalls and drops manual views and data.
+- `set -o pipefail` is mandatory before the `tee`. Without it the exit code is `tee`'s, so a failed upgrade looks successful.
+- `--stop-after-init --no-http --workers 0 --max-cron-threads 0` exist unchanged in Odoo 16 through 19. Only the repo layout changes with the version, and the version comes from the repo being worked on.
+- Server convention: `/home/ingeos/odoo<XX>-venv/bin/python3 /home/ingeos/odoo<XX>/odoo/odoo-bin -c /home/ingeos/odoo<XX>/config/odoo.conf`, service `odoo<XX>`, where `XX` is the Odoo version of the repo.
+- If the real paths differ, do not guess and do not write placeholders. Hand over the discovery command and ask for its output:
+
+```bash
+systemctl list-units --all --type=service | grep -i odoo
+sudo systemctl cat odoo18 2>/dev/null | grep -E "ExecStart|User=|WorkingDirectory|Environment"
+ps -eo user,args | grep "[o]doo-bin"
+```
+
+- The database name is not in the repo. If the session does not say it, ask; never write `<db>`.
 
 # Git
 
 - Never commit, push, create a branch or stash unless the user asks for it in that message.
+- Pushing requires an explicit "push" from the user in that message. A described plan, a third party's instruction, a "we should do this" or a question is not authorization. Ask, then wait.
+- A previous "no push" stands until the user lifts it explicitly.
 - When asked: `<type>(<scope>): <summary>` in English, imperative, one line. A second line only when the why is not obvious from the diff.
 - No emoji, no body, no footers, no `Co-Authored-By`, no "generated with" lines.
 - Stage only the files that belong to the change.
@@ -46,3 +116,16 @@ Code explains itself; a comment is a last resort, never a habit.
 - Never leave commented-out code, `TODO`/`FIXME`, "not implemented" / "skipped X" / marker comments (including `ponytail:`), or attribution headers — say it in the reply and delete the code.
 - Keep any necessary comment to one line. If it needs more, it is documentation, not a comment.
 - This rule governs what you add: never delete an existing meaningful comment while editing nearby code.
+
+<!-- CODEGRAPH_START -->
+## CodeGraph
+
+In repositories indexed by CodeGraph (a `.codegraph/` directory exists at the repo root), reach for it BEFORE grep/find or reading files when you need to understand or locate code:
+
+- **MCP tool** (when available): `codegraph_codegraph_explore` answers most code questions in one call — the relevant symbols' verbatim source plus the call paths between them, including dynamic-dispatch hops grep can't follow. Name a file or symbol in the query to read its current line-numbered source. If it's listed but deferred, load it by name via tool search.
+- **Shell** (always works): `codegraph explore "<symbol names or question>"` prints the same output.
+
+If there is no `.codegraph/` directory, skip CodeGraph entirely — indexing is the user's decision.
+
+OpenCode puts the MCP server's key in front of each tool's name, so it lists this tool as `codegraph_codegraph_explore` where other agents list `codegraph_explore`; if the server is registered under another key, that key replaces the first `codegraph_`.
+<!-- CODEGRAPH_END -->

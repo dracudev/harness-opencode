@@ -1,5 +1,13 @@
 # Odoo 19 Data Files Guide
 
+## Coding Conventions
+
+- Use stable, descriptive XML IDs, prefixed by the target model or feature;
+  never use numeric or presentation-only IDs.
+- Format XML with one attribute per line when it improves readability, keep
+  records in dependency order, and use `noupdate="1"` only for data that must
+  not be overwritten on upgrade.
+
 Guide for working with Odoo 19 data files (XML and CSV), records, and shortcuts.
 
 ## Table of Contents
@@ -139,13 +147,14 @@ Evaluate a Python expression:
 
 ```xml
 <field name="active" eval="True"/>
-<field name="date_today" eval="datetime.date.today()"/>
+<field name="date_today" eval="time.strftime('%Y-%m-%d')"/>
 <field name="partner_id" eval="ref('base.main_partner')"/>
 ```
 
 Evaluation context:
 
-- `time`, `datetime`, `timedelta`, `relativedelta` modules
+- `time` module; `datetime` / `DateTime`, `timedelta`, `relativedelta` are the classes, not the
+  modules (`datetime.now()`, not `datetime.datetime.now()`)
 - `ref()` function to resolve external IDs
 - `obj` for current field's model
 
