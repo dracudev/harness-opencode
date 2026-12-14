@@ -40,12 +40,12 @@ Subagentes (9): `coder-agent`, `reviewer`, `test-engineer`, `build-agent` (code)
 
 `config/agent-metadata.json` describe solo agentes con archivo real.
 
-## 3. Skills (35 visibles)
+## 3. Skills (32 visibles)
 
 | Fuente | Skills |
 |---|---|
 | `~/.opencode/skills` (3) | `context7`, `impeccable`, `task-management` |
-| `~/.agents/skills` (20) | `odoo-19`, `odoo-17`, `odoo-16`, `odoo-20`, `odoo-task`, `humanizer`, `git-commit`, `caveman`, `megacave`, `ultracave`, `pols-slop`, `design-taste-frontend`, `extract-design-system`, `seo-audit`, `schema`, `web-quality-audit`, `hyperframes`, `hyperframes-cli`, `hyperframes-registry`, `media-use` |
+| `~/.agents/skills` (17) | `odoo-19`, `odoo-17`, `odoo-16`, `odoo-20`, `odoo-task`, `humanizer`, `git-commit`, `caveman`, `megacave`, `ultracave`, `pols-slop` (auditoría, sin autoinvoke), `design-taste-frontend` (2.5.1), `modern-web-guidance`, `extract-design-system`, `seo-audit`, `schema`, `web-quality-audit` |
 | superpowers (7) | `brainstorming`, `systematic-debugging`, `writing-plans`, `executing-plans`, `subagent-driven-development`, `dispatching-parallel-agents`, `using-superpowers` |
 | ponytail (5) | `ponytail`, `ponytail-audit`, `ponytail-review`, `ponytail-gain`, `ponytail-help` |
 

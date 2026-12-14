@@ -7,7 +7,7 @@
 
 # Design
 
-- For frontend design work load `pols-slop` or `design-taste-frontend` for direction, and `impeccable` for refinement. Use `extract-design-system` when starting from an existing site's tokens.
+- For frontend design work load `design-taste-frontend` for direction, and `impeccable` for refinement. Use `extract-design-system` when starting from an existing site's tokens. `pols-slop` is audit-only and runs only when the user invokes it.
 
 # PDFs
 
@@ -15,6 +15,10 @@
 - Run `pdf2md <file>.pdf` and read what it prints. Text PDFs come out as markdown with reading order and tables; scanned ones go through OCR automatically (~3-5 s per page).
 - OCR output is line by line, with no tables and no column layout. Say so when quoting numbers or tables from a scanned PDF.
 - Above a few dozen pages, ask before running OCR: it is slow.
+
+# Documents
+
+- For non-PDF documents (docx, pptx, xlsx, xls, msg, epub, html, zip), run `markitdown <file>` and read the markdown it prints. PDFs still go through `pdf2md`.
 
 # Code
 

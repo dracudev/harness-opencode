@@ -605,3 +605,23 @@ El usuario confirma que con la 7.0.0 los skills (brainstorming, writing-plans, e
 **Skills**: `odoo-20` resincronizada al commit `8de444e` (28 archivos, 220 KB): review, security y git reescritos; `odoo-stable-policy` nueva y `guidelines/stable.md` desaparece. `humanizer` 3.1.0→4.0.0 por `git pull`. `seo-audit` 2.2.2→2.3.1. `schema-markup` 2.0.2→`schema` 2.0.5: upstream renombró carpeta y `name`, y ya no queda ninguna referencia al nombre viejo. HyperFrames ×4 al `main` del 8 de diciembre. `odoo-16/17/19` idénticas a `unclecatvn/agent-skills`; `web-quality-audit` 2.0, al día.
 
 **Docs**: inventario y README al día (2.5.1, claude-mem 17.3.2, 35 skills). Espejo `global-skills/` sincronizado completo. Commit `46135f1` publicado en `dracudev/harness-opencode`.
+
+---
+
+## 2026-12-14 — Actualizar taste-skill y añadir modern-web-guidance
+
+**design-taste-frontend** 2.5.0/2.x-experimental (julio, solo `SKILL.md`) → tasteskill 2.5.1 (`Leonxlnx/taste-skill`, commit `main` del 14-12). Ahora es carpeta: `SKILL.md` + `scripts/`, `assets/`, `library/`, `references/` (40 MB). Aporta reparto de paletas/fuentes/layouts, moments obligatorios, fotos e iconos reales y checker + gate en Chrome.
+
+**modern-web-guidance** nueva (`GoogleChrome/modern-web-guidance`, `skills/modern-web-guidance`, 2,7 MB): SKILL + guías + CLI vía `npx -y modern-web-guidance@latest`. Probado `search "animate a dialog backdrop"` y devuelve resultados.
+
+**pols-slop**: `metadata.opencode/autoinvoke: false` y descripción de auditoría final; ya no se carga al generar UI. Sigue invocable con `/pols-slop`.
+
+**CHROME_PATH**: los scripts de taste-skill usan Chrome vía CDP. No hay Chrome en PATH, así que `~/.zshrc` exporta la ruta dinámica al Chrome for Testing de `agent-browser` (`~/.agent-browser/browsers/chrome-*/chrome`, la versión más alta con `sort -V`).
+
+---
+
+## 2026-12-14 — markitdown para documentos no-PDF
+
+**markitdown**: instalado con `uv tool install 'markitdown[pdf,docx,pptx,xlsx,xls,outlook]'` en `~/.local/bin/markitdown` (venv propio de uv tool; sin extras de Azure, audio ni YouTube). Convierte docx, pptx, xlsx, xls, msg, epub, html y zip a markdown. Los PDF siguen yendo por `pdf2md` (pdf-inspector + RapidOCR local); markitdown no hace OCR local.
+
+**AGENTS.md**: nueva sección `# Documents` con el uso de `markitdown` para no-PDF; en `# Design` se ajusta la línea para dejar `pols-slop` como auditoría solo bajo `/pols-slop`.
