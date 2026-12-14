@@ -33,30 +33,31 @@
     }
   },
   "mcp": {
-    "claude-mem": {
-      "type": "local",
-      "command": [
-        "/home/dracudev/.nvm/versions/node/v24.11.0/bin/node",
-        "/home/dracudev/.claude/plugins/marketplaces/thedotmack/plugin/scripts/mcp-server.cjs",
-      ],
-    },
-    "playwright": {
-      "type": "local",
-      "command": [
-        "npx",
-        "-y",
-        "@playwright/mcp@latest",
-        "--headless",
-        "--ignore-https-errors",
-        "--browser",
-        "chromium",
-      ],
-      "enabled": false,
-    },
-    "codegraph": {
-      "type": "local",
-      "command": ["/home/dracudev/.local/bin/codegraph", "serve", "--mcp"],
-      "enabled": true,
+    "servers": {
+      "claude-mem": {
+        "type": "local",
+        "command": [
+          "/home/dracudev/.nvm/versions/node/v24.11.0/bin/node",
+          "/home/dracudev/.claude/plugins/marketplaces/thedotmack/plugin/scripts/mcp-server.cjs",
+        ],
+      },
+      "playwright": {
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "@playwright/mcp@latest",
+          "--headless",
+          "--ignore-https-errors",
+          "--browser",
+          "chromium",
+        ],
+        "disabled": true,
+      },
+      "codegraph": {
+        "type": "local",
+        "command": ["/home/dracudev/.local/bin/codegraph", "serve", "--mcp"],
+      },
     },
   },
   "instructions": ["AGENTS.md"],

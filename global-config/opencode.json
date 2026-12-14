@@ -1,0 +1,15 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "plugin": [
+    "./plugins/claude-mem.js"
+  ],
+  "mcp": {
+    "claude-mem": {
+      "type": "local",
+      "command": [
+        "/usr/bin/node",
+        "/home/dracudev/.claude/plugins/marketplaces/thedotmack/plugin/scripts/mcp-server.cjs"
+      ]
+    }
+  }
+}

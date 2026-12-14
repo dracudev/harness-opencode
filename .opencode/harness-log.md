@@ -625,3 +625,16 @@ El usuario confirma que con la 7.0.0 los skills (brainstorming, writing-plans, e
 **markitdown**: instalado con `uv tool install 'markitdown[pdf,docx,pptx,xlsx,xls,outlook]'` en `~/.local/bin/markitdown` (venv propio de uv tool; sin extras de Azure, audio ni YouTube). Convierte docx, pptx, xlsx, xls, msg, epub, html y zip a markdown. Los PDF siguen yendo por `pdf2md` (pdf-inspector + RapidOCR local); markitdown no hace OCR local.
 
 **AGENTS.md**: nueva sección `# Documents` con el uso de `markitdown` para no-PDF; en `# Design` se ajusta la línea para dejar `pols-slop` como auditoría solo bajo `/pols-slop`.
+
+---
+
+## 2026-12-14 — Sincronizar el espejo con el estado real del harness
+
+**Estructura**: en V2 los agentes, las skills locales y `agent-metadata.json` viven en `~/.config/opencode/`, no en `~/.opencode/`. Movidos en el repo de `.opencode/{agent,skills,config}` a `global-config/{agents,skills,config}`; eliminados los restos obsoletos `.opencode/tool/env/` y `global-config/tui.json.v1-disabled`. Añadida la skill local `git-ingeos` (autoinvoke: false).
+
+**Config**: actualizados `opencode.jsonc` (V2 `mcp.servers`, provider local `llamacpp`, `disabled: true` en playwright, ponytail 5.3.3), `opencode.json` (plugin claude-mem y su MCP), `cli.json` (sidebar y thinking ocultos, `image_preview` desactivado), `package.json` y `plugins/dcp-tag-strip.ts` (oculta también bloques `<dcp-system-reminder>`).
+
+**Skills globales**: eliminadas del repo `hyperframes`, `hyperframes-cli`, `hyperframes-registry` y `media-use`; ya no están en `~/.agents/skills` (HyperFrames vive solo en OpenMontage). Las 17 restantes coinciden con el harness vivo.
+
+**Docs**: inventario, README e instrucciones actualizados al layout real, binarios (`markitdown`, `pdf2md`, `CHROME_PATH`, claude-mem 17.4.1), tamaños de disco y recuento de skills (33 instaladas, 31 visibles). Añadido `service.json` a `.gitignore`.
+

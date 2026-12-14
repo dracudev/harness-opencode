@@ -3,7 +3,7 @@
   "plugins": [],
   "session": {
     "permissions": "autoaccept",
-    "sidebar": "auto",
+    "sidebar": "hide",
     "scrollbar": true,
     "thinking": "hide"
   },
@@ -18,7 +18,7 @@
     "indicators": "status"
   },
   "prompt": {
-    "image_preview": true,
+    "image_preview": false,
     "paste": "compact"
   },
   "attention": {

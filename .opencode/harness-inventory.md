@@ -1,21 +1,28 @@
 # OpenCode — Inventario del harness
 
-Estado: 2026-12-11 · OpenCode 2.5.1 · claude-mem 17.3.2 · espejo en `~/dev/harness-opencode` (tag `pre-cleanup-2026-10-20`).
+Estado: 2026-12-14 · OpenCode 2.5.1 · claude-mem 17.4.1 · espejo en `~/dev/harness-opencode` (tag `pre-cleanup-2026-10-20`).
 
 ## 1. Runtime
 
 | Elemento | Ruta |
 |---|---|
 | Binario | `~/.opencode/bin/opencode` (v2.5.1, en PATH) |
-| Config global | `~/.config/opencode/{opencode.jsonc,cli.json,dcp.jsonc,AGENTS.md}`  |
+| Config global | `~/.config/opencode/{opencode.jsonc,opencode.json,cli.json,dcp.jsonc,AGENTS.md}` |
+| Agentes | `~/.config/opencode/agents/` (11 ficheros planos) |
+| Skills locales | `~/.config/opencode/skills/` (4) |
 | Plugins locales | `~/.config/opencode/plugins/{claude-mem.js,dcp-tag-strip.ts,rtk.ts,oac-shim/}` |
-| Workspace | `~/.opencode/` |
+| Metadatos de agentes | `~/.config/opencode/config/agent-metadata.json` |
+| Workspace | `~/.opencode/` (docs de mantenimiento y binario) |
 
 - `default_agent`: `OpenAgent`. El ID es el `name` del frontmatter y distingue mayúsculas: `openagent` no existe y cae a `Build`. Permisos de sesión: `autoaccept`.
 - La aprobación de planes la impone el prompt del agente (fase Plan), no `permissions`.
-- Binarios auxiliares: `rtk` 1.3.0 (`~/.local/bin/rtk`), `codegraph` 1.6.7 (`~/.codegraph/versions/v1.6.7`, symlink en `~/.local/bin`), `claude-mem` 17.3.2 con su MCP por `node` v24.11.0.
-- Provider: `opencode-go` con `headerTimeout`/`chunkTimeout` desactivados.
+- `opencode.jsonc` es la configuración principal (V2: `mcp.servers`). `opencode.json` declara aparte el plugin local `claude-mem.js` y su entrada MCP.
+- Providers: `opencode-go` con `headerTimeout`/`chunkTimeout` desactivados y `llamacpp` local en `http://127.0.0.1:9931/v1` (`qwen3.5-9b`, `qwen3.6-35b`).
+- `cli.json`: permisos `autoaccept`, sidebar y thinking ocultos, `image_preview` desactivado.
 - `dcp.jsonc`: compresión automática permitida, notificaciones en toast.
+- Binarios auxiliares: `rtk` 1.3.0 (`~/.local/bin/rtk`), `codegraph` 1.6.7 (`~/.codegraph/versions/v1.6.7`, symlink en `~/.local/bin`), `claude-mem` 17.4.1 con su MCP por `node` v24.11.0.
+- Documentos: `pdf2md` (`~/.local/bin/pdf2md`, venv `~/.local/share/pdfmd` con pdf-inspector 1.25.2 + RapidOCR local para escaneados) y `markitdown` (`~/.local/bin/markitdown`, instalado con `uv tool install 'markitdown[pdf,docx,pptx,xlsx,xls,outlook]'`).
+- `CHROME_PATH`: `~/.zshrc` lo resuelve al Chrome for Testing de `agent-browser` (`~/.agent-browser/browsers/chrome-*/chrome`, versión más alta con `sort -V`). Lo usan los scripts de tasteskill y Lighthouse. `agent-browser` actualiza la carpeta al cambiar la versión de Chrome; la ruta no va fija.
 
 ### Plugins
 
@@ -23,7 +30,7 @@ Estado: 2026-12-11 · OpenCode 2.5.1 · claude-mem 17.3.2 · espejo en `~/dev/ha
 |---|---|
 | `superpowers@v7.0.0` | Bootstrap de skills de proceso (7 skills activas). Pin deliberado: la 7.0.2 se probó y metía ruido en los skills |
 | `@tarquinen/opencode-dcp@3.2.2` | Poda dinámica de contexto + `compress` (pin exacto, `autoUpdate:false`) |
-| `@dietrichgebert/ponytail` | Disciplina de cambio mínimo (5 skills) |
+| `@dietrichgebert/ponytail@5.3.3` | Disciplina de cambio mínimo (5 skills) |
 | `claude-mem.js` | Captura automática de actividad y prompt; inyecta el índice de memoria al inicio |
 | `dcp-tag-strip.ts` | Oculta tags `@N@` y bloques `<dcp-system-reminder>` del stream. Sigue haciendo falta: `opencode-go` usa chat completions y el fix de DCP 3.2.2 solo cubre `/responses` |
 | `rtk.ts` | Reescribe comandos de shell con `rtk rewrite` |
@@ -31,23 +38,27 @@ Estado: 2026-12-11 · OpenCode 2.5.1 · claude-mem 17.3.2 · espejo en `~/dev/ha
 
 ## 2. Agentes
 
+Ficheros planos en `~/.config/opencode/agents/` (11).
+
 | Agente | Tamaño | Uso |
 |---|---|---|
-| `OpenAgent` | 2,5 KB | Agente universal por defecto: analizar → plan → ejecutar → validar |
+| `OpenAgent` | 2,7 KB | Agente universal por defecto: analizar → plan → ejecutar → validar |
 | `OpenCoder` | 24 KB | Features grandes guiadas por specs con approval gates |
 
 Subagentes (9): `coder-agent`, `reviewer`, `test-engineer`, `build-agent` (code) · `documentation`, `externalscout`, `task-manager` (core) · `devops-specialist`, `frontend-specialist` (development).
 
 `config/agent-metadata.json` describe solo agentes con archivo real.
 
-## 3. Skills (32 visibles)
+## 3. Skills (33 instaladas, 31 visibles)
 
 | Fuente | Skills |
 |---|---|
-| `~/.opencode/skills` (3) | `context7`, `impeccable`, `task-management` |
-| `~/.agents/skills` (17) | `odoo-19`, `odoo-17`, `odoo-16`, `odoo-20`, `odoo-task`, `humanizer`, `git-commit`, `caveman`, `megacave`, `ultracave`, `pols-slop` (auditoría, sin autoinvoke), `design-taste-frontend` (2.5.1), `modern-web-guidance`, `extract-design-system`, `seo-audit`, `schema`, `web-quality-audit` |
+| `~/.config/opencode/skills` (4) | `context7`, `git-ingeos` (autoinvoke: false), `impeccable`, `task-management` |
+| `~/.agents/skills` (17) | `odoo-19`, `odoo-17`, `odoo-16`, `odoo-20`, `odoo-task`, `humanizer`, `git-commit`, `caveman`, `megacave`, `ultracave`, `pols-slop` (auditoría, autoinvoke: false), `design-taste-frontend` (2.5.1), `modern-web-guidance`, `extract-design-system`, `seo-audit`, `schema`, `web-quality-audit` |
 | superpowers (7) | `brainstorming`, `systematic-debugging`, `writing-plans`, `executing-plans`, `subagent-driven-development`, `dispatching-parallel-agents`, `using-superpowers` |
 | ponytail (5) | `ponytail`, `ponytail-audit`, `ponytail-review`, `ponytail-gain`, `ponytail-help` |
+
+`pols-slop` y `git-ingeos` llevan `metadata.opencode/autoinvoke: false`: no aparecen en la lista del modelo y solo se invocan a mano (`/pols-slop`, `/git-ingeos`). `pols-slop` es checklist de auditoría; la generación de UI la dirige `design-taste-frontend`, que trae scripts de reparto, checker y gate en Chrome. `modern-web-guidance` se consulta con `npx -y modern-web-guidance@latest search/retrieve`.
 
 Criterio de poda: se conserva lo usado al menos una vez más el pack de estilado y las skills SEO mejor valoradas en GitHub (`coreyhaines31/marketingskills`, 55,7k★; `addyosmani/web-quality-skills`, 3k★).
 
@@ -84,7 +95,7 @@ Ninguno. El directorio `command/` se eliminó en octubre de 2026: no había una 
 |---|---|
 | `claude-mem` | Activo (memoria persistente; worker en `127.0.0.1:37700`, datos en `~/.claude-mem`) |
 | `codegraph` | Activo (1.6.7), con ruta absoluta: OpenCode no hereda `~/.local/bin` al lanzar el MCP. `codegraph upgrade` reescribe el bloque `mcp` como `mcp.servers` y lo rompe; revisar la config tras cada upgrade. Solo se usa si el proyecto tiene `.codegraph/` |
-| `playwright` | Desactivado. Se activa a demanda para navegación, formularios, scraping y capturas. Usa `--browser chromium` con Chrome for Testing 1254 propio, sin depender de un Chrome del sistema |
+| `playwright` | Desactivado (`disabled: true`). Se activa a demanda para navegación, formularios, scraping y capturas. Usa `--browser chromium` con Chrome for Testing propio, sin depender de un Chrome del sistema |
 
 ## 6. Contexto
 
@@ -94,14 +105,18 @@ Las reglas de código, documentación, comentarios y git viven en `AGENTS.md`.
 
 ## 7. Disco
 
+Tamaños a 2026-12-14.
+
 | Ruta | Tamaño |
 |---|---|
-| `~/.local/share/opencode/opencode.db` | 615 MB (solo sesiones V2) |
-| `~/.local/share/opencode/snapshot` | 983 MB |
-| `~/.local/share/opencode/storage` | 35 MB |
-| `~/.opencode/v2-migration` | 192 KB (solo notas) |
-| `~/.claude-mem` | 6,3 MB (memoria; crece con las observaciones) |
-| Caché de paquetes | 734 MB (`npm/` 539 MB, `packages/` 178 MB heredado de V1) |
+| `~/.local/share/opencode/opencode.db` | 1,2 GB (solo sesiones V2) |
+| `~/.local/share/opencode/snapshot` | 1,2 GB |
+| `~/.local/share/opencode/storage` | 51 MB |
+| `~/.local/share/opencode/log` | 46 MB |
+| `~/.local/share/opencode/shell` | 15 MB |
+| `~/.opencode` | 262 MB (incluye el binario de OpenCode) |
+| `~/.claude-mem` | 389 MB (memoria; crece con las observaciones) |
+| Cachés | `~/.npm` 1,1 GB · `~/.cache/opencode` 185 MB · caché de bun 704 MB |
 
 ## 8. Mantenimiento
 
