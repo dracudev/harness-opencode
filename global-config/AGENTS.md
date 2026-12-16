@@ -8,6 +8,7 @@
 # Design
 
 - For frontend design work load `design-taste-frontend` for direction, and `impeccable` for refinement. Use `extract-design-system` when starting from an existing site's tokens. `pols-slop` is audit-only and runs only when the user invokes it.
+- When building UI, in addition to `design-taste-frontend`, load `animate` (single motion) or `choreograph` (several moving parts) whenever the work involves motion, and `review-animations` before wrapping up. Run `learn-taste` at the end of a design session to record corrections in `DESIGN.md`.
 
 # PDFs
 
